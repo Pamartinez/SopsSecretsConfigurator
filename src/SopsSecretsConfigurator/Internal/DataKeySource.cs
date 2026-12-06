@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Net;
 using Amazon;
 using Amazon.KeyManagementService;
 using Amazon.KeyManagementService.Model;
@@ -32,8 +31,7 @@ internal static class DataKeySource
 			bool isLastAttempt = i == configs.Count - 1;
 			try
 			{
-				byte[]? decrypted = DecryptDataKey(configs[i], kms);
-				if (decrypted != null) return decrypted;
+				return DecryptDataKey(configs[i], kms);
 			}
 			catch (Exception e) when (isLastAttempt)
 			{
@@ -48,7 +46,7 @@ internal static class DataKeySource
 		return null;
 	}
 
-	private static byte[]? DecryptDataKey(AmazonKeyManagementServiceConfig kmsConfig, Kms kms)
+	private static byte[] DecryptDataKey(AmazonKeyManagementServiceConfig kmsConfig, Kms kms)
 	{
 		var request = new DecryptRequest
 		{
@@ -63,8 +61,9 @@ internal static class DataKeySource
 		if (!string.IsNullOrEmpty(kms.Role)) awsCreds = new AssumeRoleAWSCredentials(awsCreds, kms.Role, nameof(SopsSecretsConfigurator));
 
 		using var kmsClient = new AmazonKeyManagementServiceClient(awsCreds, region);
-		DecryptResponse? response = kmsClient.DecryptAsync(request).GetAwaiter().GetResult();
+		// The SDK throws on any KMS error, so a returned response always carries the plaintext key.
+		DecryptResponse response = kmsClient.DecryptAsync(request).GetAwaiter().GetResult();
 
-		return response != null && response.HttpStatusCode == HttpStatusCode.OK ? response.Plaintext.ToArray() : null;
+		return response.Plaintext.ToArray();
 	}
 }
