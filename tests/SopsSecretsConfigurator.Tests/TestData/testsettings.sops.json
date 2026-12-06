@@ -1,0 +1,48 @@
+{
+	"level1Key1": {
+		"level2Key1": "ENC[AES256_GCM,data:ebmFILmGnyeR/w==,iv:fh+gpCQi/YGHXpxWrrpc4ble/vLqtGgtA/onrOq8YDE=,tag:bb9DD/9IQ4v7fiPBH0JMBA==,type:str]"
+	},
+	"sops": {
+    "kms": [
+      {
+        "arn": "arn:aws:kms:us-east-1:360181085878:alias/cai-basic-data-kms-key",
+        "created_at": "2024-05-20T23:03:00Z",
+        "enc": "AQICAHizilzvoZ94mseF29/+EmBc+4RNpjh8Y5TB+5kj1akrCQHm07mhDKEV1VKFNvGODN/eAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMNyLMlmenjlWR2IjAAgEQgDvR++heN0iefKoNjiZzaQRcvFTw5K3fK/2Ej3sfI48+IhBTL3PhaRwRcYi9WNA+xNlMtp6Y/KZQpQuA0Q==",
+        "aws_profile": "awsvatconquest"
+      },
+      {
+        "arn": "arn:aws:kms:us-east-2:365809457732:key/27f32536-fd54-4302-ad71-4abb28684864",
+        "created_at": "2025-09-05T20:25:48Z",
+        "enc": "AQICAHhJd8nerHNx3SAMj0ZY817lfqL/SHpRyPBMW8XJyn9WmwHhVGPksyeXbdLDXethcSQ9AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMBPPlcvN0sfi6iBL7AgEQgDuU/Go2v9/hBUTgZQg+Crms/3kw5Ij1OylupC4ttbUBp560WoNfjby0bLlpEUQZtmkqR6VUSZk5f23Gng==",
+        "aws_profile": "awsvatconqueststgnp"
+      },
+      {
+        "arn": "arn:aws:kms:us-east-1:360181085878:alias/cai-basic-data-kms-key",
+        "created_at": "2024-05-20T23:03:00Z",
+        "enc": "AQICAHizilzvoZ94mseF29/+EmBc+4RNpjh8Y5TB+5kj1akrCQHm07mhDKEV1VKFNvGODN/eAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMNyLMlmenjlWR2IjAAgEQgDvR++heN0iefKoNjiZzaQRcvFTw5K3fK/2Ej3sfI48+IhBTL3PhaRwRcYi9WNA+xNlMtp6Y/KZQpQuA0Q==",
+        "aws_profile": ""
+      },
+      {
+        "arn": "arn:aws:kms:us-east-2:360181085878:alias/cai-basic-data-kms-key",
+        "created_at": "2024-05-20T23:03:00Z",
+        "enc": "AQICAHi4FihsMHUtygzpEMntcez5TYZT2ZNuWbViF15eAvN1lwFO1bme4ZoEXYdO2bfwNtCBAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMwpPnnKaPkBU3mPKLAgEQgDvc/BxjA//7sNT5+2wIeqrO2ZWWPu57CAXAeyUhjzc1Q8XI5KpSyLR9IX3ij7yuMz2qrUOyYZ26TXZUOA==",
+        "aws_profile": "awsvatconquest"
+      },
+      {
+        "arn": "arn:aws:kms:us-east-2:360181085878:alias/cai-basic-data-kms-key",
+        "created_at": "2024-05-20T23:03:00Z",
+        "enc": "AQICAHi4FihsMHUtygzpEMntcez5TYZT2ZNuWbViF15eAvN1lwFO1bme4ZoEXYdO2bfwNtCBAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMwpPnnKaPkBU3mPKLAgEQgDvc/BxjA//7sNT5+2wIeqrO2ZWWPu57CAXAeyUhjzc1Q8XI5KpSyLR9IX3ij7yuMz2qrUOyYZ26TXZUOA==",
+        "aws_profile": ""
+      }
+    ],
+		"gcp_kms": null,
+		"azure_kv": null,
+		"hc_vault": null,
+		"age": null,
+		"lastmodified": "2024-05-22T17:38:38Z",
+		"mac": "ENC[AES256_GCM,data:iO3PIGHJ7uiJeMcW8Fr1lKB9ckL5EsNN+o5ytSooOAGIBtz9SrYa6RauNe7/JyY2kOaRihR5DD4bcrKso5+qtuIwmc73JmzeW2zgKKUnF9FMryB/Ns5/EWbv72UtkoioFpdAJ80bhorFO/urM+MU8vBtoW1hUuka77oBxM1umQ8=,iv:g7lJbR4CWWZwX02rB4s0Wl3iUSEXHXbkS3w9GNgNjLo=,tag:tLbkBj/m2gngy5rpuK0svw==,type:str]",
+		"pgp": null,
+		"encrypted_regex": ".*(Password|Secret|Key|ClientSideId)",
+		"version": "3.8.1"
+	}
+}
