@@ -19,14 +19,14 @@ internal sealed class SopsJsonConfigurationProvider : JsonConfigurationProvider
 	internal const string SopsKey = "sops";
 	private const string EncPrefix = "ENC[AES256_GCM,";
 
-	private readonly IDataKeySource _dataKeySource;
+	private readonly Func<Kms, ICollection<Exception>, byte[]?> _getDataKey;
 
-	public SopsJsonConfigurationProvider(JsonConfigurationSource source) : this(source, new DataKeySource())
+	public SopsJsonConfigurationProvider(JsonConfigurationSource source) : this(source, DataKeySource.GetDataKey)
 	{
 	}
 
-	internal SopsJsonConfigurationProvider(JsonConfigurationSource source, IDataKeySource dataKeySource) : base(source) =>
-		_dataKeySource = dataKeySource;
+	internal SopsJsonConfigurationProvider(JsonConfigurationSource source, Func<Kms, ICollection<Exception>, byte[]?> getDataKey) : base(source) =>
+		_getDataKey = getDataKey;
 
 	/// <inheritdoc/>
 	public override void Load(Stream stream)
@@ -40,7 +40,8 @@ internal sealed class SopsJsonConfigurationProvider : JsonConfigurationProvider
 
 		foreach (Kms kms in kmsList)
 		{
-			if (!_dataKeySource.TryGetDataKey(kms, exceptions, out byte[]? dataKey)) continue;
+			byte[]? dataKey = _getDataKey(kms, exceptions);
+			if (dataKey == null) continue;
 
 			var newData = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
@@ -51,7 +52,7 @@ internal sealed class SopsJsonConfigurationProvider : JsonConfigurationProvider
 					continue;
 
 				newData[datum.Key] = datum.Value != null && datum.Value.StartsWith(EncPrefix, StringComparison.Ordinal)
-					? Decrypt(datum.Value, dataKey!, datum.Key)
+					? Decrypt(datum.Value, dataKey, datum.Key)
 					: datum.Value;
 			}
 

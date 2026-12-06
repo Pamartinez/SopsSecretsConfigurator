@@ -10,11 +10,18 @@ using Amazon.Runtime.Credentials;
 
 namespace SopsSecretsConfigurator.Internal;
 
-/// <inheritdoc/>
-internal sealed class DataKeySource : IDataKeySource
+/// <summary>
+///     Decrypts the SOPS data key with AWS KMS.
+/// </summary>
+internal static class DataKeySource
 {
-	/// <inheritdoc/>
-	public bool TryGetDataKey(Kms kms, List<Exception> exceptions, out byte[]? dataKey)
+	/// <summary>
+	///     Attempts to decrypt the data key with one KMS entry from the SOPS file.
+	/// </summary>
+	/// <param name="kms">The KMS entry from the SOPS-encrypted file.</param>
+	/// <param name="exceptions">The final attempt's error is appended to this.</param>
+	/// <returns>The decrypted data key, or null if this KMS entry could not decrypt it.</returns>
+	public static byte[]? GetDataKey(Kms kms, ICollection<Exception> exceptions)
 	{
 		// Default credentials first (ECS tasks, EC2 instance profiles), then the file's aws_profile if set.
 		var configs = new List<AmazonKeyManagementServiceConfig> { new() };
@@ -26,11 +33,7 @@ internal sealed class DataKeySource : IDataKeySource
 			try
 			{
 				byte[]? decrypted = DecryptDataKey(configs[i], kms);
-				if (decrypted != null)
-				{
-					dataKey = decrypted;
-					return true;
-				}
+				if (decrypted != null) return decrypted;
 			}
 			catch (Exception e) when (isLastAttempt)
 			{
@@ -42,8 +45,7 @@ internal sealed class DataKeySource : IDataKeySource
 			}
 		}
 
-		dataKey = null;
-		return false;
+		return null;
 	}
 
 	private static byte[]? DecryptDataKey(AmazonKeyManagementServiceConfig kmsConfig, Kms kms)

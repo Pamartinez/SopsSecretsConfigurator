@@ -58,12 +58,60 @@ public class SopsJsonConfigurationProviderTests
 		Assert.Throws<InvalidDataException>(() => provider.Load());
 	}
 
-	private static SopsJsonConfigurationProvider CreateProvider(string fileName, IDataKeySource keySource) =>
+	[Fact]
+	public void Load_SopsFile_ReadsEveryKmsEntryWithOptionalFields()
+	{
+		var keySource = new FakeDataKeySource();
+		SopsJsonConfigurationProvider provider = CreateProvider("testsettings.sops.mixed.json", keySource);
+
+		Assert.Throws<InvalidDataException>(() => provider.Load());
+
+		Assert.Equal(2, keySource.Received.Count);
+		Kms first = keySource.Received[0];
+		Assert.Equal("arn:aws:kms:us-east-1:111122223333:key/first", first.Arn);
+		Assert.Equal("Zmlyc3Q=", first.Enc);
+		Assert.Equal("first-profile", first.AwsProfile);
+		Assert.Equal("arn:aws:iam::111122223333:role/first-role", first.Role);
+		Kms second = keySource.Received[1];
+		Assert.Equal("arn:aws:kms:us-east-2:111122223333:key/second", second.Arn);
+		Assert.Null(second.AwsProfile);
+		Assert.Null(second.Role);
+	}
+
+	[Fact]
+	public void Load_SopsFile_KeepsPlainAndEmptyValues()
+	{
+		SopsJsonConfigurationProvider provider = CreateProvider("testsettings.sops.mixed.json", new FakeDataKeySource(TestFileDataKey));
+		provider.Load();
+
+		AssertTestValue(provider);
+		Assert.True(provider.TryGet("level1Key1:plainKey", out string? plain));
+		Assert.Equal("plain value", plain);
+		Assert.True(provider.TryGet("emptyKey", out string? empty));
+		Assert.Equal(string.Empty, empty);
+		Assert.False(provider.TryGet("sops:version", out _));
+	}
+
+	[Fact]
+	public void Load_SopsFileNoGoodKey_ReportsEveryCollectedError()
+	{
+		var keyError = new InvalidOperationException("kms denied");
+		SopsJsonConfigurationProvider provider = CreateProvider("testsettings.sops.json", new FakeDataKeySource { ErrorToRecord = keyError });
+
+		var thrown = Assert.Throws<InvalidDataException>(() => provider.Load());
+
+		var aggregate = Assert.IsType<AggregateException>(thrown.InnerException);
+		Assert.Contains("testsettings.sops.json", aggregate.Message);
+		Assert.Equal(5, aggregate.InnerExceptions.Count);
+		Assert.All(aggregate.InnerExceptions, e => Assert.Same(keyError, e));
+	}
+
+	private static SopsJsonConfigurationProvider CreateProvider(string fileName, FakeDataKeySource keySource) =>
 		new(new SopsJsonConfigurationSource
 		{
 			Path = fileName,
 			FileProvider = new PhysicalFileProvider(Path.Combine(AppContext.BaseDirectory, "TestData"))
-		}, keySource);
+		}, keySource.GetDataKey);
 
 	private static void AssertTestValue(SopsJsonConfigurationProvider provider)
 	{
@@ -74,7 +122,7 @@ public class SopsJsonConfigurationProviderTests
 	}
 
 	/// <summary>Returns the given keys in order, one per call; a null key, or running out, means that KMS entry failed.</summary>
-	private sealed class FakeDataKeySource : IDataKeySource
+	private sealed class FakeDataKeySource
 	{
 		private readonly Queue<byte[]?> _keys;
 
@@ -82,11 +130,18 @@ public class SopsJsonConfigurationProviderTests
 
 		public int Calls { get; private set; }
 
-		public bool TryGetDataKey(Kms kms, List<Exception> exceptions, out byte[]? dataKey)
+		public List<Kms> Received { get; } = new();
+
+		/// <summary>Added to the error list on every failed call, like a real KMS failure.</summary>
+		public Exception? ErrorToRecord { get; set; }
+
+		public byte[]? GetDataKey(Kms kms, ICollection<Exception> exceptions)
 		{
 			Calls++;
-			dataKey = _keys.Count > 0 ? _keys.Dequeue() : null;
-			return dataKey != null;
+			Received.Add(kms);
+			byte[]? key = _keys.Count > 0 ? _keys.Dequeue() : null;
+			if (key == null && ErrorToRecord != null) exceptions.Add(ErrorToRecord);
+			return key;
 		}
 	}
 }

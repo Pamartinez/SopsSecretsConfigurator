@@ -1,0 +1,22 @@
+{
+	"level1Key1": {
+		"level2Key1": "ENC[AES256_GCM,data:ebmFILmGnyeR/w==,iv:fh+gpCQi/YGHXpxWrrpc4ble/vLqtGgtA/onrOq8YDE=,tag:bb9DD/9IQ4v7fiPBH0JMBA==,type:str]",
+		"plainKey": "plain value"
+	},
+	"emptyKey": "",
+	"sops": {
+		"kms": [
+			{
+				"arn": "arn:aws:kms:us-east-1:111122223333:key/first",
+				"enc": "Zmlyc3Q=",
+				"aws_profile": "first-profile",
+				"role": "arn:aws:iam::111122223333:role/first-role"
+			},
+			{
+				"arn": "arn:aws:kms:us-east-2:111122223333:key/second",
+				"enc": "c2Vjb25k"
+			}
+		],
+		"version": "3.8.1"
+	}
+}
