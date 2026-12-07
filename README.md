@@ -54,10 +54,10 @@ This library reads that file, asks AWS KMS to unlock it, and gives your app `Dat
 
 ### Step 1: Add the library to your app
 
-Add this line inside an `<ItemGroup>` in your app's `.csproj` file. Change the path to wherever this repo is on your machine:
+Install the [NuGet package](https://www.nuget.org/packages/SopsSecretsConfigurator):
 
-```xml
-<ProjectReference Include="..\SopsSecretsConfigurator\src\SopsSecretsConfigurator\SopsSecretsConfigurator.csproj" />
+```bash
+dotnet add package SopsSecretsConfigurator
 ```
 
 ### Step 2: Create a folder called `Secrets`
